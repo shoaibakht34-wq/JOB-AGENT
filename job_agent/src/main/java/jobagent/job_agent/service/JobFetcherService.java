@@ -1,31 +1,50 @@
 package jobagent.job_agent.service;
 
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
 import jobagent.job_agent.entity.Job;
 import jobagent.job_agent.repository.JobRepository;
 import lombok.RequiredArgsConstructor;
 
 @Service
-@RequiredArgsConstructor
 public class JobFetcherService {
 
+    private final RestTemplate restTemplate = new RestTemplate();
     private final JobRepository jobRepo;
 
-    @Scheduled(fixedRate = 60000)
+    public JobFetcherService(JobRepository jobRepo) {
+        this.jobRepo = jobRepo;
+    }
+
     public void fetchJobs() {
 
-        Job job = new Job();
-        job.setTitle("Java Developer");
-        job.setDescription("Spring Boot Microservices SQL");
-        job.setSource("auto");
+        String url = "https://remotive.com/api/remote-jobs";
 
-        if (!jobRepo.existsByTitleAndDescription(job.getTitle(), job.getDescription())) {
-    jobRepo.save(job);
-    System.out.println("New job added automatically");
-} else {
-    System.out.println("Duplicate job skipped");
-}
+        Map response = restTemplate.getForObject(url, Map.class);
+        List<Map<String, Object>> jobs = (List<Map<String, Object>>) response.get("jobs");
+
+        for (Map<String, Object> j : jobs) {
+
+            String title = j.get("title").toString();
+            String description = j.get("description").toString();
+            String source = "Remotive";
+
+            if (!jobRepo.existsByTitleAndDescription(title, description)) {
+
+                Job job = new Job();
+                job.setTitle(title);
+                job.setDescription(description);
+                job.setSource(source);
+
+                jobRepo.save(job);
+            }
+        }
+
+        System.out.println("Jobs fetched from API");
     }
 }
