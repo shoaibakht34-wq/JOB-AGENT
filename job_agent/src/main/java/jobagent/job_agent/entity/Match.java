@@ -26,4 +26,7 @@ public class Match {
     private String skillGap;
 
     private String status = "PENDING";
+    private String reason;
+    private String missingSkills;
+    private Boolean shouldApply;
 }

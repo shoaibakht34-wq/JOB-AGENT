@@ -14,7 +14,7 @@ public class JobScheduler {
     private final JobFetcherService jobFetcherService;
     private final MatchingService matchingService;
 
-    @Scheduled(fixedRate = 10000)
+    @Scheduled(fixedRate = 600000)
     public void fullPipeline() {
 
         System.out.println(" Running full pipeline...");
