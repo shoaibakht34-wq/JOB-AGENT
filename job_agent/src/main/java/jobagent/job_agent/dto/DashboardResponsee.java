@@ -5,7 +5,7 @@ import lombok.Data;
 
 @Data
 @AllArgsConstructor
-public class DashboardResponse {
+public class DashboardResponsee {
 
     private Long matchId;
     private String jobTitle;
@@ -14,4 +14,5 @@ public class DashboardResponse {
     private String status;
     private String coverLetter;
     private String skillGap;
+    private String jobUrl;
 }
